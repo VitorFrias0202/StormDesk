@@ -1,0 +1,101 @@
+<main class="app-page page-enter">
+  <a
+    routerLink="/tickets"
+    class="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-accent"
+  >
+    <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>Voltar para
+    a fila
+  </a>
+
+  @if (loading()) {
+    <div
+      class="content-enter grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]"
+      aria-label="Carregando chamado"
+    >
+      <div class="card min-h-[620px] p-6">
+        <span class="skeleton mb-3 block h-6 w-36"></span
+        ><span class="skeleton block h-8 w-3/4"></span
+        ><span class="skeleton mt-10 block h-44 w-full"></span
+        ><span class="skeleton mt-6 ml-auto block h-36 w-4/5"></span>
+      </div>
+      <div class="card h-[520px]"></div>
+    </div>
+  } @else if (error()) {
+    <div class="card content-enter mx-auto max-w-xl p-8 text-center" role="alert">
+      <span class="material-symbols-outlined mb-3 text-5xl text-danger" aria-hidden="true"
+        >error</span
+      >
+      <h2 class="text-xl font-semibold">Não foi possível abrir o chamado</h2>
+      <p class="mt-2 text-text-secondary">{{ error() }}</p>
+      <a routerLink="/tickets" class="primary-button mt-5 inline-flex">Voltar para a fila</a>
+    </div>
+  } @else if (ticket(); as currentTicket) {
+    <div class="content-enter grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_312px]">
+      <section
+        class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised shadow-card"
+      >
+        <header class="border-b border-border-subtle px-5 py-5 sm:px-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-mono text-sm font-semibold text-accent">{{
+                shortTicketId(currentTicket.id)
+              }}</span>
+              <app-status-badge [status]="currentTicket.status" />
+            </div>
+            <p
+              class="flex items-center gap-1.5 text-xs text-text-muted"
+              [title]="currentTicket.data_criacao"
+            >
+              <span class="material-symbols-outlined text-base" aria-hidden="true">schedule</span
+              >Criado {{ relativeDate(currentTicket.data_criacao) }}
+            </p>
+          </div>
+          <h1
+            class="max-w-4xl text-xl font-semibold leading-7 tracking-[-0.02em] text-text sm:text-2xl sm:leading-8"
+          >
+            {{ currentTicket.assunto }}
+          </h1>
+          <p class="mt-2 text-sm text-text-secondary">
+            {{ requesterName(currentTicket.remetente_nome, currentTicket.remetente_email) }} ·
+            {{ currentTicket.remetente_email }}
+          </p>
+        </header>
+        <app-ticket-conversation [ticket]="currentTicket" />
+        <app-ticket-reply-editor
+          [ticketId]="currentTicket.id"
+          [requester]="requesterName(currentTicket.remetente_nome, currentTicket.remetente_email)"
+          (messageSent)="appendMessage($event)"
+        />
+      </section>
+
+      <aside class="space-y-3 xl:sticky xl:top-20" aria-label="Informações do chamado">
+        <div class="card overflow-hidden">
+          <app-ticket-requester-card [ticket]="currentTicket" />
+        </div>
+        <div class="card overflow-hidden">
+          <app-ticket-properties
+            [ticket]="currentTicket"
+            [saving]="savingProperties()"
+            [error]="propertiesError()"
+            [assignees]="assignees()"
+            [loadingAssignees]="loadingAssignees()"
+            [assigneesError]="assigneesError()"
+            (assigneeChanged)="updateAssignee($event)"
+            (reloadAssignees)="loadAssignees()"
+            (statusChanged)="updateStatus($event)"
+            (priorityChanged)="updatePriority($event)"
+          />
+        </div>
+
+        <div class="card overflow-hidden">
+          <app-ticket-attachments
+            [ticket]="currentTicket"
+            [refreshing]="refreshingAttachments()"
+            [error]="attachmentsError()"
+            (refreshRequested)="refreshAttachments()"
+          />
+        </div>
+      </aside>
+    </div>
+  }
+</main>

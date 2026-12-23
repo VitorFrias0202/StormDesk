@@ -1,0 +1,75 @@
+@if (message().direcao === 'Entrada') {
+  <article class="message-enter flex items-start gap-3 sm:gap-4">
+    <div
+      class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-elevated text-xs font-bold text-text-secondary"
+    >
+      {{ initials(ticket().remetente_nome, ticket().remetente_email) }}
+    </div>
+    <div class="min-w-0 flex-1 border-l-2 border-border bg-surface-elevated px-4 py-3.5">
+      <header class="mb-3 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-text">
+            {{ requesterName(ticket().remetente_nome, ticket().remetente_email) }}
+          </p>
+          <p class="truncate text-xs text-text-muted">{{ message().remetente_email }}</p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2 text-xs text-text-muted">
+          @if (message().outlook_message_id) {
+            <span class="inline-flex items-center gap-1 text-accent"
+              ><span class="material-symbols-outlined text-sm" aria-hidden="true">mail</span
+              >Outlook</span
+            >
+          }
+          <time [attr.datetime]="message().data_criacao">{{
+            formatLongDate(message().data_criacao)
+          }}</time>
+        </div>
+      </header>
+      <p class="whitespace-pre-wrap break-words text-[15px] leading-6 text-text-secondary">
+        {{ formattedBody() }}
+      </p>
+      @if (attachments().length > 0) {
+        <div class="mt-3 space-y-2" aria-label="Anexos da mensagem">
+          @for (attachment of attachments(); track attachment.id) {
+            <app-file-attachment
+              [name]="attachment.file_name"
+              [size]="attachment.file_size"
+              [contentType]="attachment.content_type"
+              [state]="attachmentState(attachment)"
+              [actionLabel]="isAvailable(attachment) ? 'Abrir' : null"
+              [secondaryActionLabel]="isAvailable(attachment) ? 'Baixar' : null"
+              (actionRequested)="openAttachment(attachment)"
+              (secondaryActionRequested)="openAttachment(attachment, true)"
+            />
+          }
+        </div>
+      }
+    </div>
+  </article>
+} @else {
+  <article
+    class="message-enter ml-auto flex w-[94%] flex-row-reverse items-start gap-3 sm:w-[88%] sm:gap-4"
+  >
+    <div
+      class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-xs font-bold text-accent"
+    >
+      SD
+    </div>
+    <div class="min-w-0 flex-1 border-r-2 border-accent bg-accent-soft/55 px-4 py-3.5">
+      <header
+        class="mb-3 flex flex-col gap-1 sm:flex-row-reverse sm:items-start sm:justify-between"
+      >
+        <div class="min-w-0 text-left sm:text-right">
+          <p class="text-sm font-semibold text-text">Equipe de atendimento</p>
+          <p class="truncate text-xs text-text-muted">{{ message().remetente_email }}</p>
+        </div>
+        <time class="shrink-0 text-xs text-text-muted" [attr.datetime]="message().data_criacao">{{
+          formatLongDate(message().data_criacao)
+        }}</time>
+      </header>
+      <p class="whitespace-pre-wrap break-words text-[15px] leading-6 text-text-secondary">
+        {{ formattedBody() }}
+      </p>
+    </div>
+  </article>
+}

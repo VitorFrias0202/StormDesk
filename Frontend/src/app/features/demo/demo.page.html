@@ -1,0 +1,38 @@
+<div class="desk">
+  <aside class="rail">
+    <a class="brand" routerLink="/demo"><span class="logo">S</span><span>StormDesk<small>Central de atendimento</small></span></a>
+    <div class="nav-label">ATENDIMENTO</div>
+    <button class="active" (click)="status.set('Todos')">▦ &nbsp; Visão geral</button>
+    @for (item of statuses; track item) {
+      <button [class.chosen]="status() === item" (click)="status.set(item)"><span class="navdot"></span>{{ item }}</button>
+    }
+    <div class="rail-bottom"><span>Conta de demonstração</span><button class="logout" (click)="signOut()">Sair</button></div>
+  </aside>
+  <main>
+    <header><div><span class="crumb">Central de atendimento / Visão geral</span><h1>Fila de chamados</h1><p>Acompanhe solicitações e atualize os atendimentos.</p></div><button class="primary" (click)="exportCsv()">↓ Exportar CSV</button></header>
+    <div class="notice"><span class="live"></span> Demonstração com dados fictícios. As alterações são temporárias. <button (click)="reset()">Restaurar dados</button></div>
+    <section class="metrics" aria-label="Indicadores">
+      @for (m of metrics(); track m.label) {
+        <article [class]="m.tone"><span>{{ m.label }}</span><strong>{{ m.value }}</strong><span class="metric-line"></span></article>
+      }
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Chamados recentes</h2><p>{{ filtered().length }} de {{ tickets().length }} chamados</p></div></div>
+      <div class="filters">
+        <input aria-label="Buscar chamados" placeholder="Buscar por código, assunto ou setor..." [value]="query()" (input)="query.set($any($event.target).value)">
+        <select aria-label="Filtrar por status" [value]="status()" (change)="status.set($any($event.target).value)"><option [selected]="status() === 'Todos'">Todos</option>@for (s of statuses; track s) { <option [selected]="status() === s">{{s}}</option> }</select>
+        <select aria-label="Filtrar por prioridade" [value]="priority()" (change)="priority.set($any($event.target).value)"><option [selected]="priority() === 'Todas'">Todas</option>@for (p of priorities; track p) { <option [selected]="priority() === p">{{p}}</option> }</select>
+      </div>
+      <div class="table-scroll"><table><thead><tr><th>Chamado</th><th>Setor</th><th>Prioridade</th><th>Status</th><th>Registro</th></tr></thead>
+        <tbody>@for (t of filtered(); track t.id) {
+          <tr><td><button class="ticket" (click)="selected.set(t.id)"><small>{{t.id}} · {{t.category}}</small><strong>{{t.title}}</strong></button></td>
+            <td>{{t.area}}</td><td><span class="pill" [attr.data-priority]="t.priority">{{t.priority}}</span></td>
+            <td><select class="status-select" [attr.aria-label]="'Status de ' + t.id" [value]="t.status" [attr.data-status]="t.status" (change)="updateStatus(t.id, $any($event.target).value)">@for (s of statuses; track s) { <option [selected]="t.status === s">{{s}}</option> }</select></td><td>{{t.date}}</td></tr>
+        } @empty { <tr><td colspan="5" class="empty">Nenhum chamado encontrado.</td></tr> }</tbody></table></div>
+    </section>
+    <footer>StormDesk · Gestão de chamados</footer>
+  </main>
+  @if (detail(); as t) {
+    <div class="overlay" (document:keydown.escape)="selected.set(null)" (click)="selected.set(null)"><section class="detail" role="dialog" aria-modal="true" aria-label="Detalhes do chamado" (click)="$event.stopPropagation()"><div class="detail-top"><span>{{t.id}} · {{t.category}}</span><button aria-label="Fechar detalhes" (click)="selected.set(null)">✕</button></div><h2>{{t.title}}</h2><p>{{t.description}}</p><dl><dt>Setor</dt><dd>{{t.area}}</dd><dt>Prioridade</dt><dd>{{t.priority}}</dd><dt>Status</dt><dd>{{t.status}}</dd><dt>Registro</dt><dd>{{t.date}}</dd></dl><button class="primary" (click)="selected.set(null)">Fechar</button></section></div>
+  }
+</div>

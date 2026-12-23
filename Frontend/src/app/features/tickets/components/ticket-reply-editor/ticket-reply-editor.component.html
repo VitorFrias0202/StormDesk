@@ -1,0 +1,101 @@
+<section
+  class="border-t border-border-subtle bg-surface-elevated px-4 py-4 sm:px-6"
+  aria-labelledby="reply-heading"
+>
+  <div class="mb-3 flex items-center justify-between gap-3">
+    <h2 id="reply-heading" class="text-sm font-semibold text-text">Responder ao solicitante</h2>
+    <span class="hidden text-xs text-text-muted sm:block">Ctrl + Enter para enviar</span>
+  </div>
+  <div
+    class="overflow-hidden rounded-xl border border-border bg-surface-raised transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/10"
+  >
+    <textarea
+      class="min-h-28 w-full resize-y border-0 bg-transparent px-4 py-3 text-[15px] leading-6 text-text outline-none placeholder:text-text-muted"
+      [placeholder]="'Escreva uma resposta para ' + requester() + '…'"
+      maxlength="10000"
+      [(ngModel)]="message"
+      [disabled]="sending()"
+      (keydown.control.enter)="send()"
+    ></textarea>
+
+    @if (attachments().length > 0) {
+      <div
+        class="grid gap-2 border-t border-border-subtle px-3 py-3 lg:grid-cols-2"
+        aria-label="Anexos selecionados"
+      >
+        @for (attachment of attachments(); track attachment.file; let index = $index) {
+          <app-file-attachment
+            [name]="attachment.file.name"
+            [size]="attachment.file.size"
+            [uploaded]="attachment.uploaded"
+            [progress]="attachment.progress"
+            [state]="attachment.state"
+            [removable]="true"
+            [disabled]="sending()"
+            (removeRequested)="removeFile(index)"
+          />
+        }
+      </div>
+    }
+
+    @if (error()) {
+      <p
+        class="feedback-enter mx-3 mb-3 flex items-start gap-2 rounded-lg border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-on-error-container"
+        role="alert"
+      >
+        <span class="material-symbols-outlined text-lg text-danger" aria-hidden="true">error</span
+        >{{ error() }}
+      </p>
+    }
+    @if (sentNotice()) {
+      <p
+        class="feedback-enter mx-3 mb-3 flex items-center gap-2 rounded-lg border border-success/25 bg-success-soft px-3 py-2.5 text-sm text-success"
+        role="status"
+      >
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span
+        >Resposta enviada e adicionada à conversa.
+      </p>
+    }
+
+    <footer
+      class="flex flex-col items-stretch justify-between gap-3 border-t border-border-subtle bg-surface px-3 py-3 sm:flex-row sm:items-center"
+    >
+      <label
+        class="secondary-button cursor-pointer"
+        [class.pointer-events-none]="sending()"
+        [class.opacity-50]="sending()"
+      >
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">attach_file</span>Anexar
+        arquivos
+        <input
+          class="sr-only"
+          type="file"
+          multiple
+          accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rtf,.odt,.ods,.odp,.json,.xml,.eml"
+          [disabled]="sending()"
+          (change)="selectFiles($event)"
+        />
+      </label>
+      <div class="flex items-center justify-end gap-2">
+        @if (uploadInProgress()) {
+          <button class="secondary-button" type="button" (click)="cancel()">Cancelar envio</button>
+        }
+        <button
+          class="primary-button min-w-36"
+          type="button"
+          [disabled]="!message.trim() || sending()"
+          (click)="send()"
+        >
+          @if (sending()) {
+            <span class="material-symbols-outlined animate-spin text-lg" aria-hidden="true"
+              >progress_activity</span
+            >{{ attachments().length > 0 ? 'Enviando arquivos' : 'Enviando' }}
+          } @else {
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>Enviar
+            resposta
+          }
+        </button>
+      </div>
+    </footer>
+  </div>
+</section>

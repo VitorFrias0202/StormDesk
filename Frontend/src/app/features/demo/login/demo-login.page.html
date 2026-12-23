@@ -1,0 +1,40 @@
+<main class="login">
+  <section class="intro">
+    <div class="brand"><span class="brand-mark">S</span><span>StormDesk<small>Central de atendimento</small></span></div>
+    <div class="intro-content">
+      <span class="indicator"><i></i> Central de atendimento</span>
+      <h1>Gerencie seus chamados em um só lugar.</h1>
+      <p>Organize solicitações de suporte, acompanhe prioridades e veja o andamento de cada atendimento.</p>
+      <div class="summary">
+        <div class="summary-head"><span>Visão geral</span><span class="dot"></span></div>
+        <div class="summary-grid"><div><small>Abertos</small><strong>3</strong></div><div><small>Em atendimento</small><strong>2</strong></div><div><small>Resolvidos</small><strong>2</strong></div></div>
+        <div class="mini-track"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+    <footer>StormDesk · Gestão de chamados</footer>
+  </section>
+  <section class="form-side">
+    <div class="form-wrap">
+      <span class="mode">Ambiente demonstrativo</span>
+      <h2>Entrar no StormDesk</h2>
+      <p class="subtitle">Use a conta de demonstração para acessar o painel.</p>
+      <form (ngSubmit)="submit()">
+        <label for="demo-email">E-mail</label>
+        <input id="demo-email" type="email" name="email" autocomplete="username" placeholder="seu@email.com" [(ngModel)]="email" required (ngModelChange)="error.set('')">
+        <label for="demo-password">Senha</label>
+        <div class="password-field">
+          <input id="demo-password" [type]="showPassword() ? 'text' : 'password'" name="password" autocomplete="current-password" placeholder="Digite a senha" [(ngModel)]="password" required (ngModelChange)="error.set('')">
+          <button type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Ocultar' : 'Mostrar' }}</button>
+        </div>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        <button type="submit" class="submit">Entrar <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="demo-card">
+        <div class="demo-card-title">Conta de demonstração</div>
+        <div class="credentials"><div><small>E-mail</small><strong>{{ demoEmail }}</strong></div><div><small>Senha</small><strong>{{ demoPassword }}</strong></div></div>
+        <button type="button" class="fill" (click)="fillDemo()">Preencher dados</button>
+      </div>
+      <p class="privacy">A demonstração não utiliza dados reais nem conecta à API.</p>
+    </div>
+  </section>
+</main>
