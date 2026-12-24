@@ -1,5 +1,7 @@
 # StormDesk
 
+Projeto de portfólio da iniciativa [SandStorm Dev Solutions](https://vitor-frias-portfolio.leaflessgnome512.chatgpt.site).
+
 Sistema de gestão de chamados de suporte técnico. O painel organiza atendimentos por setor, prioridade e situação.
 
 ## Funcionalidades
